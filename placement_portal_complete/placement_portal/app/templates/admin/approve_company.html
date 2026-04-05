@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Review Company - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Main Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.students') }}">
+                    <i class="bi bi-mortarboard"></i>Students
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('admin.companies') }}">
+                    <i class="bi bi-building"></i>Companies
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.drives') }}">
+                    <i class="bi bi-briefcase"></i>Placement Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">Review Company</h2>
+                <p class="text-muted mb-0">Approve or reject company registration</p>
+            </div>
+            <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Companies
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-building me-2"></i>Company Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td width="30%"><strong>Company Name:</strong></td>
+                                <td>{{ company.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ company.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username:</strong></td>
+                                <td>{{ company.username }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Industry:</strong></td>
+                                <td>{{ company.industry or 'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td>{{ company.location or 'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Website:</strong></td>
+                                <td>
+                                    {% if company.website %}
+                                        <a href="{{ company.website }}" target="_blank">{{ company.website }} <i class="bi bi-box-arrow-up-right small"></i></a>
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description:</strong></td>
+                                <td>{{ company.description or 'No description provided' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Registered On:</strong></td>
+                                <td>{{ company.created_at|datetime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Current Status:</strong></td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if company.approval_status.value == 'approved' else 'warning' if company.approval_status.value == 'pending' else 'danger' }} fs-6">
+                                        {{ company.approval_status.value.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>Approval Action</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin.approve_company', company_id=company.id) }}">
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                {{ form.action.label(class="form-label") }}
+                                {{ form.action(class="form-select") }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.notes.label(class="form-label") }}
+                                {{ form.notes(class="form-control", rows="4", placeholder="Add notes about this decision...") }}
+                            </div>
+
+                            <div class="d-grid">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <!-- Sidebar -->
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Main Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.students') }}">
+                    <i class="bi bi-mortarboard"></i>Students
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.companies') }}">
+                    <i class="bi bi-building"></i>Companies
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.drives') }}">
+                    <i class="bi bi-briefcase"></i>Placement Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="dashboard-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+                    <p class="text-muted mb-0">Overview of the placement portal</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6">Administrator</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Total Students</h6>
+                                <h3 class="fw-bold mb-0">{{ stats.total_students }}</h3>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 p-3 rounded">
+                                <i class="bi bi-mortarboard text-primary fs-4"></i>
+                            </div>
+                        </div>
+                        {% if stats.blacklisted_students > 0 %}
+                            <small class="text-danger">{{ stats.blacklisted_students }} blacklisted</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card success">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Companies</h6>
+                                <h3 class="fw-bold mb-0">{{ stats.total_companies }}</h3>
+                            </div>
+                            <div class="bg-success bg-opacity-10 p-3 rounded">
+                                <i class="bi bi-building text-success fs-4"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ stats.approved_companies }} approved, {{ stats.pending_companies }} pending</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Placement Drives</h6>
+                                <h3 class="fw-bold mb-0">{{ stats.total_drives }}</h3>
+                            </div>
+                            <div class="bg-warning bg-opacity-10 p-3 rounded">
+                                <i class="bi bi-briefcase text-warning fs-4"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ stats.approved_drives }} approved, {{ stats.pending_drives }} pending</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card info">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Applications</h6>
+                                <h3 class="fw-bold mb-0">{{ stats.total_applications }}</h3>
+                            </div>
+                            <div class="bg-info bg-opacity-10 p-3 rounded">
+                                <i class="bi bi-file-earmark-text text-info fs-4"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ stats.shortlisted_applications }} shortlisted, {{ stats.selected_applications }} selected</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Recent Companies -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-building me-2"></i>Recent Companies</h5>
+                        <a href="{{ url_for('admin.companies') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for company in recent_companies %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ company.name }}</strong>
+                                            <br><small class="text-muted">{{ company.email }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if company.approval_status.value == 'approved' else 'warning' if company.approval_status.value == 'pending' else 'danger' }}">
+                                                {{ company.approval_status.value.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ company.created_at|datetime('%Y-%m-%d') }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">No companies registered yet</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Drives -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>Recent Drives</h5>
+                        <a href="{{ url_for('admin.drives') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Drive</th>
+                                        <th>Company</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for drive in recent_drives %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ drive.title }}</strong>
+                                            <br><small class="text-muted">{{ drive.job_role }}</small>
+                                        </td>
+                                        <td>{{ drive.company.name }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if drive.approval_status.value == 'approved' else 'warning' if drive.approval_status.value == 'pending' else 'danger' }}">
+                                                {{ drive.approval_status.value.title() }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">No drives created yet</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Recent Applications</h5>
+                <a href="{{ url_for('admin.applications') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Drive</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Applied On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>{{ app.student.full_name }}</td>
+                                <td>{{ app.drive.title }}</td>
+                                <td>{{ app.drive.company.name }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if app.status.value == 'selected' else 'info' if app.status.value == 'shortlisted' else 'warning' if app.status.value == 'pending' else 'danger' }}">
+                                        {{ app.status.value.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ app.applied_at|datetime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">No applications yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

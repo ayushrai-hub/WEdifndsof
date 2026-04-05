@@ -1,0 +1,90 @@
+PLACEMENT PORTAL - QUICK REFERENCE CARD
+═══════════════════════════════════════════════════════════════════
+
+📥 DOWNLOAD & RUN
+═══════════════════════════════════════════════════════════════════
+1. Download: placement_portal_complete.zip
+2. Extract and cd into folder
+3. python -m venv venv
+4. source venv/bin/activate  (Windows: venv\Scripts\activate)
+5. pip install -r requirements.txt
+6. python run.py
+7. Open http://localhost:5000
+
+🔑 DEFAULT LOGIN
+═══════════════════════════════════════════════════════════════════
+Admin:  admin / admin123
+
+📂 PROJECT STRUCTURE
+═══════════════════════════════════════════════════════════════════
+placement_portal/
+├── app/
+│   ├── models.py          # Database models
+│   ├── forms.py           # WTForms
+│   ├── config.py          # Configuration
+│   ├── routes/
+│   │   ├── auth.py        # Login/Register
+│   │   ├── admin.py       # Admin panel
+│   │   ├── company.py     # Company portal
+│   │   └── student.py     # Student portal
+│   ├── templates/         # HTML templates
+│   └── utils/             # Helpers & decorators
+├── uploads/resumes/       # File uploads
+├── requirements.txt       # Dependencies
+├── run.py                 # Entry point
+└── test_validation.py     # Test suite
+
+🎯 KEY FEATURES
+═══════════════════════════════════════════════════════════════════
+✓ Role-based access (Admin, Company, Student)
+✓ Company/Drive approval workflow
+✓ CGPA-based eligibility filtering
+✓ Duplicate application prevention
+✓ Resume upload (PDF/DOC/DOCX)
+✓ Application status tracking
+✓ Student blacklist functionality
+✓ Responsive Bootstrap 5 UI
+
+🔒 SECURITY
+═══════════════════════════════════════════════════════════════════
+✓ Password hashing (Werkzeug)
+✓ CSRF protection
+✓ Session-based auth
+✓ Input validation
+✓ File upload validation
+
+⚠️  PRODUCTION CHECKLIST
+═══════════════════════════════════════════════════════════════════
+□ Change SECRET_KEY in app/config.py
+□ Change ADMIN_PASSWORD
+□ Set debug=False in run.py
+□ Enable HTTPS (SESSION_COOKIE_SECURE = True)
+□ Use production WSGI server (Gunicorn)
+□ Set up reverse proxy (Nginx)
+
+🧪 TESTING
+═══════════════════════════════════════════════════════════════════
+Run: python test_validation.py
+
+Tests:
+- Database schema integrity
+- Duplicate application prevention
+- CGPA eligibility filtering
+- Company approval workflow
+- Drive approval workflow
+- Application status transitions
+- Blacklist functionality
+
+🐛 TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════
+Database locked?    → Delete .db file and restart
+Can't login?        → Check approval status (companies)
+Drive not visible?  → Check admin approval
+Can't apply?        → Check CGPA, deadline, blacklist
+Upload fails?       → Check format (PDF/DOC/DOCX) and size (<16MB)
+
+📖 FULL DOCUMENTATION
+═══════════════════════════════════════════════════════════════════
+See: USAGE_GUIDE.txt (22+ pages)
+
+═══════════════════════════════════════════════════════════════════

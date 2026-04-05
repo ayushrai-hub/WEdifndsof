@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Student Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.profile') }}">
+                    <i class="bi bi-person"></i>My Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.drives') }}">
+                    <i class="bi bi-briefcase"></i>Available Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('student.my_applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>My Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">My Applications</h2>
+                <p class="text-muted mb-0">Track your application status</p>
+            </div>
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {{ 'selected' if status_filter == 'all' else '' }}>All Status</option>
+                    <option value="pending" {{ 'selected' if status_filter == 'pending' else '' }}>Pending</option>
+                    <option value="shortlisted" {{ 'selected' if status_filter == 'shortlisted' else '' }}>Shortlisted</option>
+                    <option value="selected" {{ 'selected' if status_filter == 'selected' else '' }}>Selected</option>
+                    <option value="rejected" {{ 'selected' if status_filter == 'rejected' else '' }}>Rejected</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Drive</th>
+                                <th>Company</th>
+                                <th>Job Role</th>
+                                <th>Applied On</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td><strong>{{ app.drive.title }}</strong></td>
+                                <td>{{ app.drive.company.name }}</td>
+                                <td><span class="badge bg-secondary">{{ app.drive.job_role }}</span></td>
+                                <td>{{ app.applied_at|datetime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if app.status.value == 'selected' else 'info' if app.status.value == 'shortlisted' else 'warning' if app.status.value == 'pending' else 'danger' }} fs-6">
+                                        <i class="bi bi-{{ 'check-circle' if app.status.value == 'selected' else 'filter' if app.status.value == 'shortlisted' else 'hourglass-split' if app.status.value == 'pending' else 'x-circle' }} me-1"></i>
+                                        {{ app.status.value.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>No applications found</p>
+                                        <a href="{{ url_for('student.drives') }}" class="btn btn-primary mt-2">Browse Drives</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

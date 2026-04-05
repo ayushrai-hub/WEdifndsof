@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Update Application - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Company Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('company.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('company.drives') }}">
+                    <i class="bi bi-briefcase"></i>My Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('company.create_drive') }}">
+                    <i class="bi bi-plus-circle"></i>Create Drive
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">Update Application Status</h2>
+                <p class="text-muted mb-0">Review candidate application</p>
+            </div>
+            <a href="{{ url_for('company.view_applicants', drive_id=application.drive_id) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Applicants
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-person me-2"></i>Student Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td width="30%"><strong>Name:</strong></td>
+                                <td>{{ application.student.full_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ application.student.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Roll Number:</strong></td>
+                                <td>{{ application.student.roll_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Branch:</strong></td>
+                                <td><span class="badge bg-secondary">{{ application.student.branch }}</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CGPA:</strong></td>
+                                <td class="fw-bold">{{ application.student.cgpa }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Graduation Year:</strong></td>
+                                <td>{{ application.student.graduation_year }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ application.student.phone or 'Not provided' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Resume:</strong></td>
+                                <td>
+                                    {% if application.student.resume_path %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Uploaded</span>
+                                    {% else %}
+                                        <span class="badge bg-warning"><i class="bi bi-exclamation-circle me-1"></i>Not uploaded</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Applied On:</strong></td>
+                                <td>{{ application.applied_at|datetime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Current Status:</strong></td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if application.status.value == 'selected' else 'info' if application.status.value == 'shortlisted' else 'warning' if application.status.value == 'pending' else 'danger' }} fs-6">
+                                        {{ application.status.value.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Update Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('company.update_application', application_id=application.id) }}">
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                {{ form.status.label(class="form-label") }}
+                                {{ form.status(class="form-select") }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.notes.label(class="form-label") }}
+                                {{ form.notes(class="form-control", rows="4", placeholder="Add notes about this candidate...") }}
+                            </div>
+
+                            <div class="d-grid">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

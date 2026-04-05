@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Company Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('company.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('company.drives') }}">
+                    <i class="bi bi-briefcase"></i>My Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('company.create_drive') }}">
+                    <i class="bi bi-plus-circle"></i>Create Drive
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">Applicants</h2>
+                <p class="text-muted mb-0">{{ drive.title }} - {{ drive.job_role }}</p>
+            </div>
+            <div class="d-flex gap-2">
+                <form method="GET" class="d-flex gap-2">
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="all" {{ 'selected' if status_filter == 'all' else '' }}>All Status</option>
+                        <option value="pending" {{ 'selected' if status_filter == 'pending' else '' }}>Pending</option>
+                        <option value="shortlisted" {{ 'selected' if status_filter == 'shortlisted' else '' }}>Shortlisted</option>
+                        <option value="selected" {{ 'selected' if status_filter == 'selected' else '' }}>Selected</option>
+                        <option value="rejected" {{ 'selected' if status_filter == 'rejected' else '' }}>Rejected</option>
+                    </select>
+                </form>
+                <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Roll Number</th>
+                                <th>Branch</th>
+                                <th>CGPA</th>
+                                <th>Applied On</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                            <i class="bi bi-person text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ app.student.full_name }}</strong>
+                                            <br><small class="text-muted">{{ app.student.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ app.student.roll_number }}</td>
+                                <td><span class="badge bg-secondary">{{ app.student.branch }}</span></td>
+                                <td><strong>{{ app.student.cgpa }}</strong></td>
+                                <td>{{ app.applied_at|datetime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if app.status.value == 'selected' else 'info' if app.status.value == 'shortlisted' else 'warning' if app.status.value == 'pending' else 'danger' }}">
+                                        {{ app.status.value.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('company.update_application', application_id=app.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil me-1"></i>Update Status
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>No applicants yet</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

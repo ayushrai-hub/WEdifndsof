@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drive.title }} - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Student Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.profile') }}">
+                    <i class="bi bi-person"></i>My Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('student.drives') }}">
+                    <i class="bi bi-briefcase"></i>Available Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.my_applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>My Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">{{ drive.title }}</h2>
+                <p class="text-muted mb-0">{{ drive.company.name }}</p>
+            </div>
+            <a href="{{ url_for('student.drives') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Drives
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>Job Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td width="30%"><strong>Job Role:</strong></td>
+                                <td><span class="badge bg-primary">{{ drive.job_role }}</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Company:</strong></td>
+                                <td>{{ drive.company.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Salary Package:</strong></td>
+                                <td class="text-success fw-bold">{{ drive.salary_package }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td>{{ drive.location or 'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Minimum CGPA:</strong></td>
+                                <td>{{ drive.min_cgpa }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Eligible Branches:</strong></td>
+                                <td>{{ drive.eligible_branches or 'All branches' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Application Deadline:</strong></td>
+                                <td>{{ drive.application_deadline|datetime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Drive Date:</strong></td>
+                                <td>{{ drive.drive_date|datetime('%Y-%m-%d %H:%M') if drive.drive_date else 'To be announced' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description:</strong></td>
+                                <td>{{ drive.description }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>Application</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if existing_application %}
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>
+                                <strong>You have already applied!</strong>
+                                <hr>
+                                <p class="mb-0">Status: 
+                                    <span class="badge bg-{{ 'success' if existing_application.status.value == 'selected' else 'info' if existing_application.status.value == 'shortlisted' else 'warning' if existing_application.status.value == 'pending' else 'danger' }}">
+                                        {{ existing_application.status.value.title() }}
+                                    </span>
+                                </p>
+                                <small class="text-muted">Applied on: {{ existing_application.applied_at|datetime('%Y-%m-%d') }}</small>
+                            </div>
+                        {% elif not is_eligible %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-x-circle me-2"></i>
+                                <strong>Not Eligible</strong>
+                                <hr>
+                                <p class="mb-0">Your CGPA ({{ current_user.cgpa }}) is below the minimum requirement ({{ drive.min_cgpa }}).</p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>You are eligible!</strong>
+                                <hr>
+                                <p class="mb-0">Your CGPA meets the requirements.</p>
+                            </div>
+                            <form method="POST" action="{{ url_for('student.apply_drive', drive_id=drive.id) }}">
+                                <button type="submit" class="btn btn-primary w-100" onclick="return confirm('Are you sure you want to apply to this drive?');">
+                                    <i class="bi bi-send me-2"></i>Apply Now
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,599 @@
+PLACEMENT PORTAL - COMPLETE USAGE GUIDE
+========================================
+Generated: 2026-04-06
+Version: 1.0.0
+
+TABLE OF CONTENTS
+-----------------
+1. Quick Start
+2. Installation
+3. Configuration
+4. User Roles & Workflows
+5. Admin Guide
+6. Company Guide
+7. Student Guide
+8. Database Schema
+9. API Endpoints
+10. Troubleshooting
+11. Security Notes
+
+═══════════════════════════════════════════════════════════════════
+
+1. QUICK START
+═══════════════════════════════════════════════════════════════════
+
+### Prerequisites
+- Python 3.8 or higher
+- pip (Python package manager)
+- 100 MB free disk space
+
+### 5-Minute Setup
+
+1. Extract the zip file:
+   unzip placement_portal_complete.zip
+   cd placement_portal
+
+2. Create virtual environment:
+   python -m venv venv
+
+   # Windows:
+   venv\Scripts\activate
+
+   # macOS/Linux:
+   source venv/bin/activate
+
+3. Install dependencies:
+   pip install -r requirements.txt
+
+4. Run the application:
+   python run.py
+
+5. Open browser:
+   http://localhost:5000
+
+Default Admin Login:
+  Username: admin
+  Password: admin123
+
+═══════════════════════════════════════════════════════════════════
+
+2. INSTALLATION
+═══════════════════════════════════════════════════════════════════
+
+### Step-by-Step Installation
+
+#### Windows
+```cmd
+cd placement_portal
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python run.py
+```
+
+#### macOS/Linux
+```bash
+cd placement_portal
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python run.py
+```
+
+### Production Deployment
+
+Before deploying to production, modify these files:
+
+1. app/config.py:
+   ```python
+   SECRET_KEY = 'your-random-secret-key-here'  # Change this!
+   ADMIN_PASSWORD = 'your-secure-admin-password'  # Change this!
+   SESSION_COOKIE_SECURE = True  # Enable HTTPS only
+   ```
+
+2. run.py:
+   ```python
+   app.run(host='0.0.0.0', port=5000, debug=False)
+   ```
+
+3. Use a production WSGI server:
+   ```bash
+   pip install gunicorn
+   gunicorn -w 4 -b 0.0.0.0:5000 "app:create_app()"
+   ```
+
+═══════════════════════════════════════════════════════════════════
+
+3. CONFIGURATION
+═══════════════════════════════════════════════════════════════════
+
+### File: app/config.py
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| SECRET_KEY | 'placement-portal-secret-key...' | Flask secret key (CHANGE THIS) |
+| SQLALCHEMY_DATABASE_URI | 'sqlite:///placement_portal.db' | Database path |
+| UPLOAD_FOLDER | 'uploads/resumes' | Resume storage path |
+| MAX_CONTENT_LENGTH | 16 MB | Max file upload size |
+| ALLOWED_EXTENSIONS | {'pdf', 'doc', 'docx'} | Allowed resume formats |
+| ADMIN_USERNAME | 'admin' | Default admin username |
+| ADMIN_PASSWORD | 'admin123' | Default admin password |
+| PERMANENT_SESSION_LIFETIME | 3600 seconds | Session timeout |
+
+### Environment Variables (Optional)
+
+You can override config using environment variables:
+
+```bash
+export SECRET_KEY="your-secret-key"
+export DATABASE_URL="sqlite:///custom.db"
+export ADMIN_PASSWORD="secure-password"
+```
+
+═══════════════════════════════════════════════════════════════════
+
+4. USER ROLES & WORKFLOWS
+═══════════════════════════════════════════════════════════════════
+
+### Role Hierarchy
+
+┌─────────────────────────────────────────────────────────────┐
+│                         ADMIN                                │
+│  • Full system access                                       │
+│  • Approve/reject companies                                 │
+│  • Approve/reject drives                                    │
+│  • Manage students (blacklist)                              │
+│  • View all data                                            │
+└─────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┴─────────────────────┐
+        ▼                                           ▼
+┌───────────────┐                         ┌───────────────┐
+│   COMPANY     │                         │   STUDENT     │
+│               │                         │               │
+│ • Requires    │                         │ • Self-       │
+│   approval    │                         │   register    │
+│ • Create      │                         │ • Edit        │
+│   drives      │                         │   profile     │
+│ • View        │                         │ • Upload      │
+│   applicants  │                         │   resume      │
+│ • Update      │                         │ • Apply to    │
+│   status      │                         │   drives      │
+└───────────────┘                         └───────────────┘
+
+### Workflow Diagrams
+
+#### Company Registration Flow:
+1. Company registers → Status: PENDING
+2. Admin reviews → Approves/Rejects
+3. If approved → Company can login and create drives
+4. If rejected → Company cannot access portal
+
+#### Drive Creation Flow:
+1. Company creates drive → Status: PENDING
+2. Admin reviews → Approves/Rejects
+3. If approved → Drive visible to students
+4. If rejected → Drive hidden from students
+
+#### Student Application Flow:
+1. Student browses approved drives
+2. Student checks eligibility (CGPA >= min_cgpa)
+3. Student applies (if not already applied)
+4. System prevents duplicate applications
+5. Company reviews and updates status
+6. Student tracks application status
+
+═══════════════════════════════════════════════════════════════════
+
+5. ADMIN GUIDE
+═══════════════════════════════════════════════════════════════════
+
+### Login
+URL: http://localhost:5000/auth/login
+Username: admin
+Password: admin123
+
+### Dashboard (/admin/dashboard)
+View statistics:
+- Total students, companies, drives, applications
+- Recent activity
+- Approval pending counts
+
+### Manage Students (/admin/students)
+Features:
+- Search by username, email, name, roll number
+- View student details
+- Blacklist/Unblacklist students
+- Pagination (20 per page)
+
+Actions:
+- Click "Blacklist" to prevent student from applying
+- Click "Remove Blacklist" to restore access
+
+### Manage Companies (/admin/companies)
+Features:
+- Filter by status: All, Pending, Approved, Rejected
+- Search by name, email, username
+- Review company details
+- Approve or reject registrations
+
+Approval Process:
+1. Click "Review" button
+2. View company details
+3. Select "Approve" or "Reject"
+4. Add optional notes
+5. Submit
+
+### Manage Drives (/admin/drives)
+Features:
+- Filter by status
+- Review drive details
+- Approve or reject drives
+
+Important: Only approved drives are visible to students
+
+### View Applications (/admin/applications)
+Features:
+- View all applications across all drives
+- See student, drive, company, status
+- Pagination (30 per page)
+
+═══════════════════════════════════════════════════════════════════
+
+6. COMPANY GUIDE
+═══════════════════════════════════════════════════════════════════
+
+### Registration
+1. Go to: http://localhost:5000/auth/register/company
+2. Fill in all required fields:
+   - Username (unique)
+   - Email (unique)
+   - Password (min 6 characters)
+   - Company Name (unique)
+   - Description, Website, Industry, Location (optional)
+3. Submit registration
+4. Wait for admin approval (check email or contact admin)
+
+### Login
+URL: http://localhost:5000/auth/login
+Note: Cannot login until admin approves registration
+
+### Dashboard (/company/dashboard)
+View your statistics:
+- Total drives created
+- Active drives (approved + deadline not passed)
+- Total applications received
+- Shortlisted and selected counts
+
+### Create Drive (/company/drive/create)
+Required fields:
+- Title: Drive name (e.g., "Software Engineer Recruitment 2024")
+- Job Role: Position (e.g., "Software Engineer")
+- Description: Detailed job description
+- Salary Package: Compensation (e.g., "8-12 LPA")
+- Application Deadline: Date and time
+
+Optional fields:
+- Location: Job location
+- Minimum CGPA: Eligibility criteria (default: 0)
+- Eligible Branches: Comma-separated (e.g., "CSE, ECE, IT")
+- Drive Date: Interview/placement date
+
+Note: Drive is pending approval after creation
+
+### Manage Drives (/company/drives)
+Actions available:
+- View all your drives
+- Edit drive (if no applications yet)
+- Delete drive (if no applications)
+- View applicants
+
+### Review Applicants (/company/drive/<id>/applicants)
+For each applicant, you can:
+- View student profile (CGPA, branch, resume status)
+- Update application status
+
+Status Options:
+- PENDING: Default status
+- SHORTLISTED: Student selected for next round
+- SELECTED: Final selection
+- REJECTED: Not selected
+
+Updating Status:
+1. Click "Update Status"
+2. Select new status
+3. Add optional notes
+4. Submit
+
+═══════════════════════════════════════════════════════════════════
+
+7. STUDENT GUIDE
+═══════════════════════════════════════════════════════════════════
+
+### Registration
+1. Go to: http://localhost:5000/auth/register/student
+2. Fill in all required fields:
+   - Username (unique)
+   - Email (unique)
+   - Password (min 6 characters)
+   - Full Name
+   - Roll Number (unique)
+   - CGPA (0-10 scale)
+   - Branch (dropdown)
+   - Graduation Year
+   - Phone (optional)
+3. Submit registration
+4. Login immediately (no approval needed)
+
+### Complete Profile
+1. Go to: /student/profile
+2. Upload resume (PDF, DOC, or DOCX)
+3. Update CGPA if changed
+4. Update phone number
+5. Save changes
+
+Important: Resume is required for applications
+
+### Browse Drives (/student/drives)
+Features:
+- View all approved and active drives
+- See company, role, package, deadline
+- Check if already applied
+
+Eligibility:
+- Your CGPA must be >= drive's minimum CGPA
+- Drive must be approved by admin
+- Deadline must not have passed
+
+### Apply to Drive
+1. Click "View Details" on any drive
+2. Check eligibility status
+3. If eligible and not applied, click "Apply Now"
+4. Confirm application
+5. System prevents duplicate applications
+
+### Track Applications (/student/applications)
+View all your applications with status:
+- PENDING: Under review
+- SHORTLISTED: Selected for next round
+- SELECTED: Final selection
+- REJECTED: Not selected
+
+Filter by status using dropdown
+
+═══════════════════════════════════════════════════════════════════
+
+8. DATABASE SCHEMA
+═══════════════════════════════════════════════════════════════════
+
+### Entity Relationship Diagram
+
+    ┌─────────────┐       ┌─────────────────┐       ┌─────────────┐
+    │    Admin    │       │     Student     │       │   Company   │
+    ├─────────────┤       ├─────────────────┤       ├─────────────┤
+    │ id (PK)     │       │ id (PK)         │       │ id (PK)     │
+    │ username    │       │ username        │       │ username    │
+    │ password    │       │ email           │       │ email       │
+    │ created_at  │       │ password        │       │ password    │
+    └─────────────┘       │ full_name       │       │ name        │
+                          │ roll_number     │       │ description │
+                          │ cgpa            │       │ industry    │
+                          │ branch          │       │ location    │
+                          │ grad_year       │       │ approval    │
+                          │ is_blacklisted  │       │ created_at  │
+                          │ resume_path     │       └──────┬──────┘
+                          │ created_at      │                │
+                          └────────┬────────┘                │
+                                   │                         │
+                                   │  ┌──────────────────────┘
+                                   │  │
+                                   │  ▼
+                                   │ ┌─────────────────┐
+                                   │ │ PlacementDrive  │
+                                   │ ├─────────────────┤
+                                   │ │ id (PK)         │
+                                   │ │ company_id (FK) │
+                                   │ │ title           │
+                                   │ │ description     │
+                                   │ │ job_role        │
+                                   │ │ salary_package  │
+                                   │ │ min_cgpa        │
+                                   │ │ deadline        │
+                                   │ │ approval_status │
+                                   │ │ created_at      │
+                                   │ └────────┬────────┘
+                                   │          │
+                                   │          │
+                                   │          ▼
+                                   │ ┌─────────────────┐
+                                   └─│  Application    │
+                                     ├─────────────────┤
+                                     │ id (PK)         │
+                                     │ student_id (FK) │
+                                     │ drive_id (FK)   │
+                                     │ status          │
+                                     │ applied_at      │
+                                     └─────────────────┘
+
+### Constraints
+
+1. UNIQUE Constraints:
+   - Admin.username
+   - Student.username, Student.email, Student.roll_number
+   - Company.username, Company.email, Company.name
+   - Application (student_id, drive_id) - Prevents duplicates
+
+2. Foreign Key Constraints:
+   - PlacementDrive.company_id → Company.id
+   - Application.student_id → Student.id
+   - Application.drive_id → PlacementDrive.id
+
+3. Check Constraints:
+   - Student.cgpa: 0.0 to 10.0
+   - Student.graduation_year: 2024 to 2030
+
+═══════════════════════════════════════════════════════════════════
+
+9. API ENDPOINTS (Routes)
+═══════════════════════════════════════════════════════════════════
+
+### Authentication Routes (/auth)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET/POST | /auth/login | Login for all roles |
+| GET/POST | /auth/register/student | Student registration |
+| GET/POST | /auth/register/company | Company registration |
+| GET | /auth/logout | Logout |
+
+### Admin Routes (/admin) - Admin Only
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /admin/dashboard | Admin dashboard |
+| GET | /admin/students | List students |
+| POST | /admin/student/<id>/toggle-blacklist | Blacklist toggle |
+| GET | /admin/companies | List companies |
+| GET/POST | /admin/company/<id>/approve | Approve company |
+| GET | /admin/drives | List drives |
+| GET/POST | /admin/drive/<id>/approve | Approve drive |
+| GET | /admin/applications | All applications |
+
+### Company Routes (/company) - Approved Companies Only
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /company/dashboard | Company dashboard |
+| GET | /company/drives | List my drives |
+| GET/POST | /company/drive/create | Create drive |
+| GET/POST | /company/drive/<id>/edit | Edit drive |
+| POST | /company/drive/<id>/delete | Delete drive |
+| GET | /company/drive/<id>/applicants | View applicants |
+| GET/POST | /company/application/<id>/update | Update status |
+
+### Student Routes (/student) - Students Only
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /student/dashboard | Student dashboard |
+| GET/POST | /student/profile | Edit profile |
+| GET | /student/drives | Browse drives |
+| GET | /student/drive/<id> | Drive details |
+| POST | /student/drive/<id>/apply | Apply to drive |
+| GET | /student/applications | My applications |
+
+### Main Routes
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | / | Landing page |
+| GET | /dashboard | Role-based redirect |
+
+═══════════════════════════════════════════════════════════════════
+
+10. TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════
+
+### Common Issues
+
+#### Issue: "Module not found" error
+Solution:
+```bash
+pip install -r requirements.txt
+```
+
+#### Issue: "Database locked" error
+Solution:
+- Close all database connections
+- Delete placement_portal.db
+- Restart the application (it will recreate the database)
+
+#### Issue: Cannot login as company
+Solution:
+- Check if company is approved by admin
+- Check approval status in admin panel
+- Rejected companies cannot login
+
+#### Issue: Drive not visible to students
+Solution:
+- Check if drive is approved by admin
+- Check if deadline has passed
+- Only approved drives are visible
+
+#### Issue: Cannot apply to drive
+Possible causes:
+- CGPA below minimum requirement
+- Already applied (check My Applications)
+- Deadline has passed
+- Student is blacklisted
+
+#### Issue: File upload fails
+Solution:
+- Check file format (PDF, DOC, DOCX only)
+- Check file size (max 16 MB)
+- Ensure uploads/resumes directory exists and is writable
+
+#### Issue: "CSRF token missing" error
+Solution:
+- Refresh the page
+- Clear browser cookies
+- Ensure forms include {{ form.hidden_tag() }}
+
+### Reset Database
+To start fresh:
+```bash
+# Stop the application
+# Delete database file
+rm placement_portal.db
+
+# Delete uploaded resumes
+rm -rf uploads/resumes/*
+
+# Restart application
+python run.py
+```
+
+═══════════════════════════════════════════════════════════════════
+
+11. SECURITY NOTES
+═══════════════════════════════════════════════════════════════════
+
+### Before Production Deployment
+
+1. Change Default Credentials:
+   - Change admin password immediately
+   - Use strong, unique passwords
+
+2. Enable HTTPS:
+   - Set SESSION_COOKIE_SECURE = True
+   - Use SSL/TLS certificate
+   - Configure reverse proxy (Nginx/Apache)
+
+3. Environment Variables:
+   - Move secrets to environment variables
+   - Never commit .env files
+
+4. File Uploads:
+   - Consider using cloud storage (AWS S3)
+   - Implement virus scanning
+   - Limit file types strictly
+
+5. Rate Limiting:
+   ```python
+   from flask_limiter import Limiter
+   limiter = Limiter(app, key_func=get_remote_address)
+   ```
+
+6. Logging:
+   - Enable access logs
+   - Log authentication attempts
+   - Monitor for suspicious activity
+
+═══════════════════════════════════════════════════════════════════
+
+SUPPORT & CONTACT
+═══════════════════════════════════════════════════════════════════
+
+For issues or questions:
+1. Check this documentation
+2. Review the code comments
+3. Run test_validation.py for diagnostics
+
+═══════════════════════════════════════════════════════════════════
+END OF DOCUMENTATION
+═══════════════════════════════════════════════════════════════════

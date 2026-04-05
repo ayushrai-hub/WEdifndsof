@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Available Drives - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Student Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.profile') }}">
+                    <i class="bi bi-person"></i>My Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('student.drives') }}">
+                    <i class="bi bi-briefcase"></i>Available Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student.my_applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>My Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">Available Placement Drives</h2>
+                <p class="text-muted mb-0">Browse and apply to active recruitment drives</p>
+            </div>
+        </div>
+
+        {% if drives.items %}
+        <div class="row g-4">
+            {% for drive in drives.items %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">{{ drive.job_role }}</span>
+                            {% if drive.id in applied_drive_ids %}
+                                <span class="badge bg-success">Applied</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ drive.title }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ drive.company.name }}</h6>
+                        <p class="card-text text-muted">{{ drive.description|truncate(100) }}</p>
+
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="bi bi-geo-alt me-1"></i>{{ drive.location or 'Remote' }}
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-success fw-bold">{{ drive.salary_package }}</span>
+                            <span class="badge bg-secondary">Min CGPA: {{ drive.min_cgpa }}</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar me-1"></i>
+                                Deadline: {{ drive.application_deadline|datetime('%Y-%m-%d') }}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('student.drive_detail', drive_id=drive.id) }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-eye me-2"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if drives.pages > 1 %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if drives.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('student.drives', page=drives.prev_num) }}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in drives.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != drives.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('student.drives', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                                {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if drives.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('student.drives', page=drives.next_num) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <h4>No Active Drives</h4>
+                    <p>There are no approved placement drives available at the moment.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Main Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('admin.students') }}">
+                    <i class="bi bi-mortarboard"></i>Students
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.companies') }}">
+                    <i class="bi bi-building"></i>Companies
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.drives') }}">
+                    <i class="bi bi-briefcase"></i>Placement Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">Manage Students</h2>
+                <p class="text-muted mb-0">View and manage student accounts</p>
+            </div>
+            <div class="search-box">
+                <form method="GET" action="{{ url_for('admin.students') }}">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="search" class="form-control" placeholder="Search students..." value="{{ search }}">
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Roll Number</th>
+                                <th>Branch</th>
+                                <th>CGPA</th>
+                                <th>Graduation</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students.items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                            <i class="bi bi-person text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ student.full_name }}</strong>
+                                            <br><small class="text-muted">{{ student.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ student.roll_number }}</td>
+                                <td><span class="badge bg-secondary">{{ student.branch }}</span></td>
+                                <td><strong>{{ student.cgpa }}</strong></td>
+                                <td>{{ student.graduation_year }}</td>
+                                <td>
+                                    {% if student.is_blacklisted %}
+                                        <span class="badge bg-danger">Blacklisted</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.toggle_blacklist', student_id=student.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm {{ 'btn-outline-success' if student.is_blacklisted else 'btn-outline-danger' }}">
+                                            {% if student.is_blacklisted %}
+                                                <i class="bi bi-check-circle me-1"></i>Remove Blacklist
+                                            {% else %}
+                                                <i class="bi bi-x-circle me-1"></i>Blacklist
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>No students found</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if students.pages > 1 %}
+            <div class="card-footer">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if students.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.students', page=students.prev_num, search=search) }}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in students.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != students.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('admin.students', page=page_num, search=search) }}">{{ page_num }}</a>
+                                </li>
+                                {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if students.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.students', page=students.next_num, search=search) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

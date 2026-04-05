@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Drives - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <nav class="sidebar d-none d-md-block" style="width: 260px;">
+        <div class="px-3 mb-3">
+            <small class="text-muted text-uppercase fw-bold">Main Menu</small>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.students') }}">
+                    <i class="bi bi-mortarboard"></i>Students
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.companies') }}">
+                    <i class="bi bi-building"></i>Companies
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('admin.drives') }}">
+                    <i class="bi bi-briefcase"></i>Placement Drives
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.applications') }}">
+                    <i class="bi bi-file-earmark-text"></i>Applications
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="fw-bold mb-1">Manage Placement Drives</h2>
+                <p class="text-muted mb-0">Review and approve placement drives</p>
+            </div>
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {{ 'selected' if status_filter == 'all' else '' }}>All Status</option>
+                    <option value="pending" {{ 'selected' if status_filter == 'pending' else '' }}>Pending</option>
+                    <option value="approved" {{ 'selected' if status_filter == 'approved' else '' }}>Approved</option>
+                    <option value="rejected" {{ 'selected' if status_filter == 'rejected' else '' }}>Rejected</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Drive</th>
+                                <th>Company</th>
+                                <th>Job Role</th>
+                                <th>Package</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for drive in drives.items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ drive.title }}</strong>
+                                    <br><small class="text-muted">Min CGPA: {{ drive.min_cgpa }}</small>
+                                </td>
+                                <td>{{ drive.company.name }}</td>
+                                <td><span class="badge bg-secondary">{{ drive.job_role }}</span></td>
+                                <td>{{ drive.salary_package }}</td>
+                                <td>{{ drive.application_deadline|datetime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if drive.approval_status.value == 'approved' else 'warning' if drive.approval_status.value == 'pending' else 'danger' }}">
+                                        {{ drive.approval_status.value.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye me-1"></i>Review
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>No drives found</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if drives.pages > 1 %}
+            <div class="card-footer">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if drives.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.drives', page=drives.prev_num, status=status_filter) }}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in drives.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != drives.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('admin.drives', page=page_num, status=status_filter) }}">{{ page_num }}</a>
+                                </li>
+                                {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if drives.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.drives', page=drives.next_num, status=status_filter) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
