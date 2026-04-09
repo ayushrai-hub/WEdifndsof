@@ -1,0 +1,59 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      - FLASK_ENV=development
+      - DATABASE_URL=sqlite:////data/ppa.db
+      - REDIS_URL=redis://redis:6379/0
+      - CORS_ORIGINS=http://localhost:5173
+      - FLASK_SECRET_KEY=dev-secret-change-me
+      - ADMIN_JWT_SECRET=dev-admin-jwt-change-me
+      - USER_JWT_SECRET=dev-user-jwt-change-me
+      - JWT_ISSUER=ppa-local
+      - JWT_ACCESS_TTL_SECONDS=3600
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=admin123
+    volumes:
+      - ppa_data:/data
+    ports:
+      - "5002:5000"
+    depends_on:
+      - redis
+
+  worker:
+    build:
+      context: .
+      dockerfile: ./worker/Dockerfile
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=sqlite:////data/ppa.db
+      - FLASK_SECRET_KEY=dev-secret-change-me
+      - ADMIN_JWT_SECRET=dev-admin-jwt-change-me
+      - USER_JWT_SECRET=dev-user-jwt-change-me
+      - JWT_ISSUER=ppa-local
+      - JWT_ACCESS_TTL_SECONDS=3600
+    volumes:
+      - ppa_data:/data
+    depends_on:
+      - redis
+      - backend
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      - VITE_API_BASE_URL=http://localhost:5002
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  ppa_data:
+

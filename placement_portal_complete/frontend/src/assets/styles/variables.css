@@ -1,0 +1,20 @@
+/* Placement Portal — tune to match Stitch tokens when exported */
+:root {
+  --ppa-primary: #1a56a8;
+  --ppa-secondary: #5c6bc0;
+  --ppa-font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ppa-radius-card: 0.5rem;
+  --ppa-shadow-card: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+
+  --bs-primary: var(--ppa-primary);
+  --bs-primary-rgb: 26, 86, 168;
+  --bs-border-radius: var(--ppa-radius-card);
+}
+
+body {
+  font-family: var(--ppa-font-family);
+}
+
+.card.shadow-sm {
+  box-shadow: var(--ppa-shadow-card) !important;
+}

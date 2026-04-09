@@ -1,0 +1,32 @@
+# OpenMemory - IDE/Assistant specific rules
+.cursor/rules/openmemory.mdc
+
+# Dependencies & env
+node_modules/
+.npm-cache/
+.venv/
+venv/
+**/.venv/
+**/venv/
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+*.sqlite3
+*.db
+
+# Frontend build
+frontend/dist/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp
+
+# Uploads / local data (optional local paths)
+uploads/
